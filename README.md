@@ -1,185 +1,124 @@
 # Dormitory Management System (DMS)
 
-**OSTİM Technical University · SENG321 · 2026 Spring Semester**
+**OSTIM Technical University - SENG321 - 2026 Spring Semester**
 
-Prepared by: Ulaş Sarp Kaya (220201035), Emirhan Yıldız (220201016), Kaan Güllü (220201007)
+Prepared by: Ulas Sarp Kaya (220201035), Emirhan Yildiz (220201016), Kaan Gullu (220201007)
+
+A layered ASP.NET Core MVC application that digitalises dormitory operations:
+students, rooms, housing check-in/out, payments, penalties, maintenance
+requests, reports, notifications and audit logs.
 
 ---
 
-## Proje Yapısı ve Rapor Eşleştirmesi
+## How to Run (3 steps)
+
+### 1. Prerequisites
+
+- .NET 8 SDK: <https://dotnet.microsoft.com/download/dotnet/8.0>
+- SQL Server LocalDB (installed with Visual Studio, or via "SQL Server Express LocalDB" installer)
+- (Optional, only if you want to run `dotnet ef` manually) EF Core CLI:
+  ```
+  dotnet tool install --global dotnet-ef --version 8.0.0
+  ```
+
+### 2. Clone and run
 
 ```
-DormitoryManagementSystem/
-├── Domain/                          ← Rapor Bölüm 1: Domain Layer
-│   └── Entities/
-│       ├── Role.cs                  ← Rapor Bölüm 6: Roles tablosu
-│       ├── User.cs                  ← Rapor Bölüm 3 & 6: User sınıfı
-│       ├── Student.cs               ← Rapor Bölüm 3 & 6: Student sınıfı
-│       ├── Building.cs              ← Rapor Bölüm 6: Buildings tablosu
-│       ├── Room.cs                  ← Rapor Bölüm 3 & 6: Room sınıfı
-│       ├── HousingRecord.cs         ← Rapor Bölüm 6: Housing Records tablosu
-│       ├── Payment.cs               ← Rapor Bölüm 3 & 6: Payment sınıfı
-│       ├── Penalty.cs               ← Rapor Bölüm 6: Penalties tablosu
-│       ├── MaintenanceRequest.cs    ← Rapor Bölüm 3 & 6: MaintenanceRequest sınıfı
-│       ├── Document.cs              ← Rapor Bölüm 6: Documents tablosu
-│       ├── Notification.cs          ← Rapor Bölüm 6: Notifications tablosu
-│       └── AuditLog.cs              ← Rapor Bölüm 6: Audit Logs tablosu
-│
-├── DataAccess/                      ← Rapor Bölüm 1: Data Access Layer
-│   ├── Context/
-│   │   └── DormitoryDbContext.cs    ← Rapor Bölüm 6: Tüm tablo tanımları, ilişkiler, 3NF
-│   └── Repositories/
-│       ├── IRepository.cs           ← Rapor Bölüm 1: Repository pattern
-│       ├── Repository.cs            ← Rapor Bölüm 1: EF Core implementasyonu
-│       ├── IUnitOfWork.cs           ← Transaction handling
-│       └── UnitOfWork.cs            ← Transaction handling
-│
-├── Business/                        ← Rapor Bölüm 1: Business Layer
-│   └── Services/
-│       ├── Interfaces/
-│       │   ├── IAuthService.cs      ← Rapor Bölüm 2 - Modül 1
-│       │   ├── IUserService.cs      ← Rapor Bölüm 2 - Modül 2
-│       │   ├── IStudentService.cs   ← Rapor Bölüm 2 - Modül 3
-│       │   ├── IRoomService.cs      ← Rapor Bölüm 2 - Modül 4
-│       │   ├── IHousingService.cs   ← Rapor Bölüm 2 - Modül 5
-│       │   ├── IPaymentService.cs   ← Rapor Bölüm 2 - Modül 6
-│       │   ├── IMaintenanceService.cs ← Rapor Bölüm 2 - Modül 7
-│       │   ├── IDashboardService.cs ← Rapor Bölüm 2 - Modül 8
-│       │   └── INotificationAuditService.cs ← Rapor Bölüm 2 - Modül 9
-│       └── Implementations/
-│           ├── AuthService.cs       ← Modül 1: Login, Logout, ChangePassword
-│           ├── UserService.cs       ← Modül 2: User/Role CRUD
-│           ├── StudentService.cs    ← Modül 3: Student CRUD, ViewHousingHistory
-│           ├── RoomService.cs       ← Modül 4: Room allocation, GetAvailableBeds
-│           ├── HousingService.cs    ← Modül 5: CheckIn, CheckOut, Transfer
-│           ├── PaymentService.cs    ← Modül 6: RecordPayment, CalculateBalance
-│           ├── MaintenanceService.cs ← Modül 7: AssignStaff, CloseRequest
-│           ├── DashboardService.cs  ← Modül 8: KPI hesaplamaları
-│           └── NotificationAuditService.cs ← Modül 9: Audit logging
-│
-├── Web/                             ← Rapor Bölüm 1: Presentation Layer
-│   ├── Program.cs                   ← Rapor Bölüm 7: DI, Auth, MVC yapılandırması
-│   ├── appsettings.json             ← Rapor Bölüm 2 - Modül 10: System Settings
-│   ├── ViewModels/
-│   │   └── ViewModels.cs            ← Dashboard, Login, Student/Payment Report VM'leri
-│   ├── Controllers/
-│   │   ├── AuthController.cs        ← Rapor Bölüm 4 Use Case: Login
-│   │   ├── HomeController.cs        ← Rapor Bölüm 5 Fig 5.1: Dashboard
-│   │   ├── StudentController.cs     ← Rapor Bölüm 4: Register & View Students
-│   │   ├── RoomController.cs        ← Rapor Bölüm 4: Manage/Assign Rooms
-│   │   ├── PaymentController.cs     ← Rapor Bölüm 4: Record Payment
-│   │   ├── MaintenanceController.cs ← Rapor Bölüm 4: Record Maintenance
-│   │   ├── ReportController.cs      ← Rapor Bölüm 4: View Reports & Dashboard
-│   │   ├── UserController.cs        ← Rapor Bölüm 4: Manage Users (Admin)
-│   │   └── SettingsController.cs    ← Rapor Bölüm 2 - Modül 10
-│   └── Views/
-│       ├── Auth/Login.cshtml        ← Rapor Bölüm 5 Fig 5.2: Login Interface
-│       ├── Home/Index.cshtml        ← Rapor Bölüm 5 Fig 5.1: Overview Dashboard
-│       ├── Student/Index.cshtml     ← Rapor Bölüm 5 Fig 5.2: Student Report
-│       ├── Room/Index.cshtml        ← Rapor Bölüm 2 - Modül 4 oda listesi
-│       ├── Payment/Index.cshtml     ← Rapor Bölüm 5 Sidebar: Payments
-│       ├── Maintenance/Index.cshtml ← Rapor Bölüm 5 Fig 5.2: Open Maintenance
-│       ├── Report/PaymentMaintenance.cshtml ← Rapor Fig 5.2: Payment & Maint. Report
-│       └── Settings/Index.cshtml    ← Rapor Bölüm 2 - Modül 10
-```
-
----
-
-## Ek Proje Bileşenleri (Rapor Dışı)
-
-| Dosya | Neden Eklendi |
-|---|---|
-| `IUnitOfWork.cs` / `UnitOfWork.cs` | Raporda "transaction handling" geçiyor ama UoW pattern açıkça belirtilmemiş. Transaction yönetimi için eklendi. |
-| `MaintenanceRequest.AssignedStaffId` | Rapor Modül 7'de "assigned staff" geçiyor ama entity'de bu field yok. Staff atama için eklendi. |
-| `Document.FilePath` | Raporda Documents tablosunda FileName var ama dosya yolu saklamak için path eklendi. |
-| `DormitoryDbContext.SeedData()` | Raporda başlangıç verisi tanımı yok. Test amaçlı roller, admin kullanıcı ve binalar eklendi. |
-| `AuthService.HashPassword()` | Raporda şifre hash yöntemi belirtilmemiş. Basit SHA256 kullanıldı (production'da BCrypt gerekir). |
-| `StudentService.SearchStudentsAsync()` | Rapor Fig 5.2'deki filtreler (Building, Year, Status) için eklendi. |
-| `ViewModels.cs` (tüm VM'ler) | Raporda ViewModel tanımı yok. Controller-View veri aktarımı için eklendi. |
-| `appsettings.json > DormitorySettings` | Modül 10 (System Settings) raporda genel tanımlanmış, somut ayarlar elle eklendi. |
-| `wwwroot/css/site.css` | Rapor "Bootstrap-based" diyor ama özel CSS tanımı yok. Mockuplara uygun stil eklendi. |
-| `Session yapılandırması (Program.cs)` | Rapor Modül 1'de "session control" geçiyor, ASP.NET session middleware eklendi. |
-| `Chart.js entegrasyonu` | Rapor Fig 5.1'deki bar/donut chart'lar için Chart.js kütüphanesi eklendi. |
-| `Settings/Index.cshtml` | Rapor Modül 10 için ayrıntılı UI mockup yok, appsettings okuma sayfası oluşturuldu. |
-| `Report/AuditLog.cshtml` | Rapor Bölüm 7 audit logging gereksinimine karşılık, log görüntüleme sayfası eklendi. |
-| `Payment/Overdue.cshtml` | Modül 6'daki "overdue balances" takibi için ayrı sayfa eklendi. |
-| `Payment/StudentPayments.cshtml` | Öğrenci bazlı ödeme detay sayfası eklendi. |
-| `Auth/AccessDenied.cshtml` | Role-based authorization için erişim engeli sayfası eklendi. |
-
----
-
-## Rapor ↔ Kod Eşleştirme Özeti
-
-### Rapor Bölüm 1: Architecture
-- **Presentation Layer** → `Web/Controllers/`, `Web/Views/`
-- **Business Layer** → `Business/Services/`
-- **Data Access Layer** → `DataAccess/Repositories/`, `DataAccess/Context/`
-- **Domain Layer** → `Domain/Entities/`
-
-### Rapor Bölüm 2: 10 Modül
-1. Auth → `AuthService`, `AuthController`
-2. User/Role → `UserService`, `UserController`
-3. Student → `StudentService`, `StudentController`
-4. Room → `RoomService`, `RoomController`
-5. Housing → `HousingService`, `RoomController` (CheckIn/CheckOut)
-6. Payment → `PaymentService`, `PaymentController`
-7. Maintenance → `MaintenanceService`, `MaintenanceController`
-8. Dashboard → `DashboardService`, `HomeController`, `ReportController`
-9. Notification/Audit → `NotificationAuditService` (tüm controller'larda kullanılır)
-10. Settings → `SettingsController`, `appsettings.json`
-
-### Rapor Bölüm 3: Class Structure Methods
-- `User.Login()` → `AuthService.LoginAsync()`
-- `User.Logout()` → `AuthService.LogoutAsync()`
-- `User.ChangePassword()` → `AuthService.ChangePasswordAsync()`
-- `Student.UpdateProfile()` → `StudentService.UpdateStudentAsync()`
-- `Student.ViewHousingHistory()` → `StudentService.ViewHousingHistoryAsync()`
-- `Room.AssignStudent()` → `RoomService.AssignStudentToRoomAsync()`
-- `Room.GetAvailableBeds()` → `Room.GetAvailableBeds()` (entity method)
-- `Payment.RecordPayment()` → `PaymentService.RecordPaymentAsync()`
-- `Payment.CalculateBalance()` → `PaymentService.CalculateBalanceAsync()`
-- `MaintenanceRequest.AssignStaff()` → `MaintenanceService.AssignStaffAsync()`
-- `MaintenanceRequest.CloseRequest()` → `MaintenanceService.CloseRequestAsync()`
-
-### Rapor Bölüm 4: Use Case Diagram
-- **Admin → Login → Manage Users** → `UserController` [Authorize(Roles="SystemAdmin")]
-- **Admin → Login → Manage Rooms** → `RoomController.Create()` [Authorize(Roles="SystemAdmin,DormitoryManager")]
-- **Admin → Login → View Reports** → `ReportController`, `HomeController`
-- **Staff → Register Students** → `StudentController.Create()`
-- **Staff → Assign Room** → `RoomController.AssignStudent()`
-- **Staff → Record Payment/Maintenance** → `PaymentController`, `MaintenanceController`
-
-### Rapor Bölüm 5: UI Mockups
-- **Fig 5.1 Dashboard** → `Views/Home/Index.cshtml` (4 KPI kart + 2 chart)
-- **Fig 5.2 Login** → `Views/Auth/Login.cshtml`
-- **Fig 5.2 Student Report** → `Views/Student/Index.cshtml`
-- **Fig 5.2 Payment & Maintenance** → `Views/Report/PaymentMaintenance.cshtml`
-
-### Rapor Bölüm 6: Database Design (12 tablo)
-Tüm tablolar `DormitoryDbContext.OnModelCreating()` içinde FK, PK, index tanımları ile birebir oluşturulmuştur.
-
-### Rapor Bölüm 7: Development Rules
-- ✅ SOLID principles → Interface/implementation ayrımı
-- ✅ Dependency Injection → `Program.cs` service registrations
-- ✅ Layered MVC → Controller – Service – Repository – Entity
-- ✅ Validation attributes → `[ValidateAntiForgeryToken]`, `required`
-- ✅ Business rules separated from UI → Service layer
-- ✅ Audit logging → `NotificationAuditService.LogActionAsync()` her controller'da
-- ✅ Role-based authorization → `[Authorize(Roles="...")]`
-
----
-
-## Çalıştırma
-
-```bash
-# 1. Veritabanı bağlantısını ayarlayın (appsettings.json)
-# 2. Migration oluşturun
-dotnet ef migrations add InitialCreate --project DataAccess --startup-project Web
-# 3. Veritabanını güncelleyin
-dotnet ef database update --project DataAccess --startup-project Web
-# 4. Projeyi çalıştırın
-cd Web
+git clone https://github.com/emirhan2823/dormitory-management-system.git
+cd dormitory-management-system/Web
 dotnet run
 ```
 
-Varsayılan giriş: `admin` / `Admin123!`
+That is all. The application will:
+
+1. Create the `DormitoryManagementDB` database on `(localdb)\mssqllocaldb` automatically
+   (via `db.Database.Migrate()` in `Program.cs`).
+2. Apply every migration in `DataAccess/Migrations/` - which also **seeds all demo data**:
+   5 roles, 2 users, 4 buildings, 8 rooms, 8 students, 7 housing records,
+   8 payments, 2 penalties, 3 maintenance requests, 2 notifications.
+3. Start listening on the URLs printed in the console (typically
+   <https://localhost:7xxx> or <http://localhost:5xxx>).
+
+> The database and all demo records live inside the migration files in the
+> repository, so you do not need a `.mdf` backup. Cloning the repo and running
+> `dotnet run` is enough for a live demo.
+
+### 3. Log in
+
+| Role | Username | Password | What you can do |
+|------|----------|----------|-----------------|
+| System Admin | `admin` | `Admin123!` | Every module, including Users and Audit Logs |
+| Student | `student` | `Student123!` | Limited view: Dashboard welcome + Rooms + Maintenance |
+
+---
+
+## Screens / Modules
+
+| Sidebar item | URL | Purpose |
+|--------------|-----|---------|
+| Dashboard | `/Home/Index` | 4 KPI cards + Occupancy by Building + Payment Status donut |
+| Students | `/Student/Index` | Student Report with Room, Building, Check-in, filters (Fig 5.2) |
+| Rooms | `/Room/Index` | Room list, occupancy, room type; Assign Student flow |
+| Payments | `/Payment/Index` | Payment list, Overdue view, student-level payments |
+| Maintenance | `/Maintenance/Index` | Maintenance requests, create/close, priority |
+| Reports | `/Report/Index` | Student Report, Housing Report, Payment & Maintenance Report |
+| Settings | `/Settings/Index` | Values from `appsettings.json` (semester, capacity, etc.) |
+| Users (admin) | `/User/Index` | CRUD users and roles |
+| Audit Logs (admin) | `/Report/AuditLog` | Every Create/Update/Delete/Login/Logout action |
+
+---
+
+## Architecture (4-layer, MVC)
+
+```
+Domain/                    POCO entities (12), Data Annotations, pure domain methods
+DataAccess/                EF Core DbContext, Repository<T>, IUnitOfWork, Migrations
+Business/                  Service interfaces + implementations (Auth, User, Student,
+                           Room, Housing, Payment, Penalty, Maintenance, Dashboard,
+                           NotificationAudit)
+Web/                       ASP.NET Core MVC: Controllers, Views, ViewModels,
+                           ViewComponents, wwwroot (Bootstrap 5.3 + Chart.js)
+```
+
+- **Presentation** - Razor Views + Bootstrap 5.3 + Chart.js
+- **Business** - Service classes, DI-registered in `Program.cs`
+- **Data Access** - EF Core 8 + Repository + UnitOfWork patterns
+- **Domain** - Plain entities; FKs/unique indexes defined via Fluent API
+- **Auth** - Cookie authentication with role claims
+  (`SystemAdmin`, `DormitoryManager`, `FinanceOfficer`, `DormitoryStaff`, `Student`)
+
+---
+
+## Database
+
+- Provider: SQL Server LocalDB (`(localdb)\mssqllocaldb`)
+- Database name: `DormitoryManagementDB`
+- Connection string: `Web/appsettings.json` -> `DefaultConnection`
+- Schema: 12 tables in 3NF
+  (Roles, Users, Students, Buildings, Rooms, HousingRecords, Payments,
+  Penalties, MaintenanceRequests, Documents, Notifications, AuditLogs)
+- Migrations:
+  1. `InitialCreate` - all tables + initial seed
+  2. `AddStudentRoleAndUser` - Student role and user
+  3. `TranslateSeedDataToEnglish` - seed data normalized to ASCII / English
+
+### Reset database (if you need a clean state)
+
+```
+sqlcmd -S "(localdb)\mssqllocaldb" -Q "DROP DATABASE DormitoryManagementDB"
+cd dormitory-management-system/Web
+dotnet run
+```
+
+On start-up the database will be recreated from migrations and re-seeded.
+
+---
+
+## Demo tip for presentation
+
+1. `git clone https://github.com/emirhan2823/dormitory-management-system.git`
+2. `cd dormitory-management-system/Web && dotnet run`
+3. Open the printed URL, log in as **admin / Admin123!**
+4. Walk through the Dashboard, then Students -> Reports -> Audit Logs.
+5. Log out, log back in as **student / Student123!** to show the restricted
+   student view (Dashboard welcome, Rooms, Maintenance only).
