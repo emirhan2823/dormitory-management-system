@@ -60,5 +60,12 @@ namespace DormitoryManagementSystem.Business.Services.Implementations
 
             return await query.ToListAsync();
         }
+
+        public async Task<Student?> GetStudentByUserIdAsync(int userId)
+        {
+            var user = await _unitOfWork.Users.GetByIdAsync(userId);
+            if (user?.StudentId == null) return null;
+            return await _unitOfWork.Students.GetByIdAsync(user.StudentId.Value);
+        }
     }
 }

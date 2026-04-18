@@ -1,10 +1,17 @@
 @model IEnumerable<MaintenanceRequest>
 @{
     ViewData["Title"] = "Maintenance";
+    var isStudent = (bool?)ViewBag.IsStudent ?? false;
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="fw-bold mb-0">Maintenance Requests</h3>
+    <div>
+        <h3 class="fw-bold mb-0">Maintenance Requests</h3>
+        @if (isStudent)
+        {
+            <p class="text-muted mb-0 small">Requests filed for your room or by you</p>
+        }
+    </div>
     <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New Request</a>
 </div>
 
@@ -20,7 +27,10 @@
                     <th>Priority</th>
                     <th>Status</th>
                     <th>Created</th>
-                    <th>Actions</th>
+                    @if (!isStudent)
+                    {
+                        <th>Actions</th>
+                    }
                 </tr>
             </thead>
             <tbody>
@@ -64,21 +74,32 @@
                             }
                         </td>
                         <td>@req.CreatedAt.ToString("dd/MM/yyyy")</td>
-                        <td>
-                            @if (req.Status != "Closed")
-                            {
-                                <form asp-action="Close" method="post" style="display:inline;">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="requestId" value="@req.RequestId" />
-                                    <button type="submit" class="btn btn-sm btn-success" title="Close Request">
-                                        <i class="bi bi-check-lg"></i>
-                                    </button>
-                                </form>
-                            }
-                            else
-                            {
-                                <small class="text-muted">@req.CompletedAt?.ToString("dd/MM/yyyy")</small>
-                            }
+                        @if (!isStudent)
+                        {
+                            <td>
+                                @if (req.Status != "Closed")
+                                {
+                                    <form asp-action="Close" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="requestId" value="@req.RequestId" />
+                                        <button type="submit" class="btn btn-sm btn-success" title="Close Request">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <small class="text-muted">@req.CompletedAt?.ToString("dd/MM/yyyy")</small>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="@(isStudent ? 7 : 8)" class="text-center text-muted py-4">
+                            @(isStudent ? "No maintenance requests for your room yet." : "No maintenance requests.")
                         </td>
                     </tr>
                 }

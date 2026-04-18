@@ -40,6 +40,7 @@ namespace DormitoryManagementSystem.Domain.Entities
         [Display(Name = "Status")]
         public string Status { get; set; } = "Active";
 
+        public virtual User? User { get; set; }
         public virtual ICollection<HousingRecord> HousingRecords { get; set; } = new List<HousingRecord>();
         public virtual ICollection<Payment> Payments { get; set; } = new List<Payment>();
         public virtual ICollection<Penalty> Penalties { get; set; } = new List<Penalty>();

@@ -26,7 +26,15 @@ namespace DormitoryManagementSystem.Domain.Entities
         [Display(Name = "Active")]
         public bool IsActive { get; set; } = true;
 
+        /// <summary>
+        /// Optional link to a Student profile. Set when the User has the Student role
+        /// and represents a real student in the dormitory.
+        /// </summary>
+        [Display(Name = "Student Profile")]
+        public int? StudentId { get; set; }
+
         public virtual Role? Role { get; set; }
+        public virtual Student? Student { get; set; }
         public virtual ICollection<Notification> Notifications { get; set; } = new List<Notification>();
         public virtual ICollection<AuditLog> AuditLogs { get; set; } = new List<AuditLog>();
     }

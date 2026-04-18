@@ -1,43 +1,205 @@
+@model StudentDashboardViewModel
 @{
-    ViewData["Title"] = "Welcome";
+    ViewData["Title"] = "My Dashboard";
+    var student = Model.Student;
+    var housing = Model.ActiveHousing;
+    var room = housing?.Room;
+    var building = room?.Building;
 }
 
-@* Student-specific welcome panel *@
-
 <div class="mb-4">
-    <h3 class="fw-bold mb-0">Welcome, @User.Identity?.Name</h3>
-    <p class="text-muted">You are logged in to the dormitory management system as a student</p>
+    <h3 class="fw-bold mb-0">Welcome, @(student?.FullName ?? User.Identity?.Name)</h3>
+    <p class="text-muted mb-0">Your dormitory profile and current housing</p>
 </div>
 
-<div class="row g-3">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body text-center py-4">
-                <i class="bi bi-door-open display-4 text-primary mb-3 d-block"></i>
-                <h6 class="fw-bold">Rooms</h6>
-                <p class="text-muted small">View available rooms and occupancy in the dormitory</p>
-                <a asp-controller="Room" asp-action="Index" class="btn btn-outline-primary btn-sm">View Rooms</a>
+@if (student == null)
+{
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        Your account is not linked to a student profile. Please contact dormitory management.
+    </div>
+}
+else
+{
+    @* Top summary cards *@
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Student No</p>
+                    <h4 class="fw-bold mb-0">@student.StudentNumber</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Room</p>
+                    <h4 class="fw-bold mb-0">@(room?.RoomNumber ?? "-")</h4>
+                    <small class="text-muted">@(building?.BuildingName ?? "No active housing")</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Check-in Date</p>
+                    <h4 class="fw-bold mb-0">@(housing?.CheckInDate.ToString("dd/MM/yyyy") ?? "-")</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-muted small mb-1">Open Maintenance</p>
+                    <h4 class="fw-bold @(Model.OpenRequestCount > 0 ? "text-warning" : "text-success") mb-0">
+                        @Model.OpenRequestCount
+                    </h4>
+                    <small class="text-muted">@Model.TotalRequestCount total in my room</small>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body text-center py-4">
-                <i class="bi bi-tools display-4 text-warning mb-3 d-block"></i>
-                <h6 class="fw-bold">Maintenance Requests</h6>
-                <p class="text-muted small">Create a maintenance request if you have an issue in your room</p>
-                <a asp-controller="Maintenance" asp-action="Index" class="btn btn-outline-warning btn-sm">Go to Maintenance</a>
+
+    <div class="row g-3">
+        @* Profile + Housing details *@
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-person-badge me-1"></i>My Profile
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><td class="text-muted">Full Name</td><td class="fw-semibold">@student.FullName</td></tr>
+                        <tr><td class="text-muted">Email</td><td>@student.Email</td></tr>
+                        <tr><td class="text-muted">Phone</td><td>@(student.Phone ?? "-")</td></tr>
+                        <tr><td class="text-muted">Program</td><td>@student.Program</td></tr>
+                        <tr><td class="text-muted">Year</td><td>@student.Year</td></tr>
+                        <tr>
+                            <td class="text-muted">Status</td>
+                            <td>
+                                @if (student.Status == "Active")
+                                {
+                                    <span class="badge bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@student.Status</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        @* Housing details + Room info *@
+        <div class="col-md-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-door-open me-1"></i>My Room</span>
+                    @if (room != null)
+                    {
+                        <span class="badge bg-primary">@room.RoomType</span>
+                    }
+                </div>
+                <div class="card-body">
+                    @if (housing == null || room == null)
+                    {
+                        <div class="text-center text-muted py-4">
+                            <i class="bi bi-house-x fs-1 d-block mb-2"></i>
+                            You do not currently have an active housing assignment.
+                            <br />
+                            <small>Please contact dormitory management.</small>
+                        </div>
+                    }
+                    else
+                    {
+                        <table class="table table-sm table-borderless mb-0">
+                            <tr><td class="text-muted">Building</td><td class="fw-semibold">@building?.BuildingName</td></tr>
+                            <tr><td class="text-muted">Address</td><td>@(building?.Address ?? "-")</td></tr>
+                            <tr><td class="text-muted">Room Number</td><td class="fw-semibold">@room.RoomNumber</td></tr>
+                            <tr><td class="text-muted">Floor</td><td>@room.FloorNo</td></tr>
+                            <tr><td class="text-muted">Capacity</td><td>@room.Capacity</td></tr>
+                            <tr><td class="text-muted">Occupied Beds</td><td>@room.OccupiedBeds / @room.Capacity</td></tr>
+                            <tr><td class="text-muted">Check-in</td><td>@housing.CheckInDate.ToString("dd/MM/yyyy")</td></tr>
+                            <tr>
+                                <td class="text-muted">Housing Status</td>
+                                <td><span class="badge bg-success">@housing.HousingStatus</span></td>
+                            </tr>
+                        </table>
+                    }
+                </div>
             </div>
         </div>
     </div>
-</div>
 
-<div class="card border-0 shadow-sm mt-4">
-    <div class="card-body">
-        <h6 class="fw-bold mb-3"><i class="bi bi-info-circle me-2"></i>Information</h6>
-        <p class="text-muted mb-0 small">
-            With your student account, you can only access basic dormitory information and create maintenance requests.
-            Please contact dormitory management for information about your payments, documents, or penalty records.
-        </p>
+    @* Recent maintenance requests for this student / room *@
+    <div class="card border-0 shadow-sm mt-3">
+        <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-tools me-1"></i>Recent Maintenance (my room)</span>
+            <a asp-controller="Maintenance" asp-action="Create" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus-circle me-1"></i>New Request
+            </a>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Issue</th>
+                        <th>Reported By</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var req in Model.RecentRequests)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@req.IssueTitle</td>
+                            <td>@(req.ReportedByStudent?.FullName ?? "-")</td>
+                            <td>
+                                @if (req.Priority == "High" || req.Priority == "Critical")
+                                {
+                                    <span class="badge bg-danger">@req.Priority</span>
+                                }
+                                else if (req.Priority == "Medium")
+                                {
+                                    <span class="badge bg-warning text-dark">@req.Priority</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-info">@req.Priority</span>
+                                }
+                            </td>
+                            <td>
+                                @if (req.Status == "Closed")
+                                {
+                                    <span class="badge bg-success">Closed</span>
+                                }
+                                else if (req.Status == "Assigned")
+                                {
+                                    <span class="badge bg-info">Assigned</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-primary">@req.Status</span>
+                                }
+                            </td>
+                            <td class="small">@req.CreatedAt.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                    }
+                    @if (!Model.RecentRequests.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">
+                                No maintenance requests yet for your room.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     </div>
-</div>
+}

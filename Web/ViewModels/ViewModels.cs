@@ -145,4 +145,18 @@ namespace DormitoryManagementSystem.Web.ViewModels
         public Penalty Penalty { get; set; } = new();
         public IEnumerable<Student> Students { get; set; } = new List<Student>();
     }
+
+    /// <summary>
+    /// Student Home dashboard - data visible to a logged-in student user.
+    /// Shows the student's profile, current room and recent maintenance requests
+    /// scoped to that student's room.
+    /// </summary>
+    public class StudentDashboardViewModel
+    {
+        public Student? Student { get; set; }
+        public HousingRecord? ActiveHousing { get; set; }
+        public int OpenRequestCount { get; set; }
+        public int TotalRequestCount { get; set; }
+        public IEnumerable<MaintenanceRequest> RecentRequests { get; set; } = new List<MaintenanceRequest>();
+    }
 }

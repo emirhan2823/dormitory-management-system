@@ -44,6 +44,12 @@ namespace DormitoryManagementSystem.DataAccess.Context
                       .WithMany(r => r.Users)
                       .HasForeignKey(e => e.RoleId)
                       .OnDelete(DeleteBehavior.Restrict);
+
+                // One User can be linked to at most one Student (1:1 optional).
+                entity.HasOne(e => e.Student)
+                      .WithOne(s => s.User)
+                      .HasForeignKey<User>(e => e.StudentId)
+                      .OnDelete(DeleteBehavior.Restrict);
             });
 
             // ===== Student =====
@@ -214,12 +220,15 @@ namespace DormitoryManagementSystem.DataAccess.Context
                 new User
                 {
                     UserId = 2,
-                    FullName = "Student User",
+                    FullName = "Ayse Yilmaz",
                     Username = "student",
                     // Password: Student123! (SHA256 hash)
                     PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
                     RoleId = 5,
-                    IsActive = true
+                    IsActive = true,
+                    // Linked to Student #1 (Ayse Yilmaz) — allows the student
+                    // login to see their own room and maintenance records.
+                    StudentId = 1
                 }
             );
 

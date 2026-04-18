@@ -896,6 +896,9 @@ namespace DormitoryManagementSystem.DataAccess.Migrations
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("StudentId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -904,6 +907,10 @@ namespace DormitoryManagementSystem.DataAccess.Migrations
                     b.HasKey("UserId");
 
                     b.HasIndex("RoleId");
+
+                    b.HasIndex("StudentId")
+                        .IsUnique()
+                        .HasFilter("[StudentId] IS NOT NULL");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -923,10 +930,11 @@ namespace DormitoryManagementSystem.DataAccess.Migrations
                         new
                         {
                             UserId = 2,
-                            FullName = "Student User",
+                            FullName = "Ayse Yilmaz",
                             IsActive = true,
                             PasswordHash = "yyQzBz7bJcp38ERdzb1+fFaBlu7xzVTacijd0ickDi4=",
                             RoleId = 5,
+                            StudentId = 1,
                             Username = "student"
                         });
                 });
@@ -1043,7 +1051,14 @@ namespace DormitoryManagementSystem.DataAccess.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("DormitoryManagementSystem.Domain.Entities.Student", "Student")
+                        .WithOne("User")
+                        .HasForeignKey("DormitoryManagementSystem.Domain.Entities.User", "StudentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Role");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("DormitoryManagementSystem.Domain.Entities.Building", b =>
@@ -1074,6 +1089,8 @@ namespace DormitoryManagementSystem.DataAccess.Migrations
                     b.Navigation("Payments");
 
                     b.Navigation("Penalties");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("DormitoryManagementSystem.Domain.Entities.User", b =>
